@@ -1,0 +1,446 @@
+'use client'
+
+import { useMemo } from 'react'
+import type { Workout, Exercise } from '@/lib/types'
+import { muscleGroupColors, exercises as exercisesList } from '@/lib/data'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Trophy, Flame, Dumbbell, TrendingUp, Calendar, Target } from 'lucide-react'
+import { cn } from '@/lib/utils'
+
+interface StatsOverviewProps {
+  workouts: Workout[]
+  exercises: Exercise[]
+}
+
+interface ExerciseStats {
+  exerciseId: string
+  maxWeight: number
+  totalSets: number
+  totalReps: number
+  totalVolume: number
+  lastDate: string
+}
+
+export function StatsOverview({ workouts }: StatsOverviewProps) {
+  const stats = useMemo(() => {
+    const completedWorkouts = workouts.filter((w) => w.completed && w.exercises.length > 0)
+    
+    // Calculate streak
+    let streak = 0
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    
+    const sortedDates = completedWorkouts
+      .map((w) => w.date)
+      .sort((a, b) => b.localeCompare(a))
+    
+    const uniqueDates = [...new Set(sortedDates)]
+    
+    for (let i = 0; i < uniqueDates.length; i++) {
+      const date = new Date(uniqueDates[i] + 'T00:00:00')
+      const expectedDate = new Date(today)
+      expectedDate.setDate(today.getDate() - i)
+      
+      // Allow for today or yesterday to count as part of streak
+      if (i === 0) {
+        const diff = Math.floor((today.getTime() - date.getTime()) / (1000 * 60 * 60 * 24))
+        if (diff > 1) break
+        streak++
+      } else {
+        expectedDate.setDate(today.getDate() - streak)
+        if (date.toISOString().split('T')[0] !== expectedDate.toISOString().split('T')[0]) {
+          break
+        }
+        streak++
+      }
+    }
+
+    // Calculate this week's stats
+    const now = new Date()
+    const currentDay = now.getDay()
+    const monday = new Date(now)
+    monday.setDate(now.getDate() - (currentDay === 0 ? 6 : currentDay - 1))
+    monday.setHours(0, 0, 0, 0)
+    
+    const thisWeekWorkouts = completedWorkouts.filter((w) => {
+      const date = new Date(w.date + 'T00:00:00')
+      return date >= monday
+    })
+
+    // Total volume
+    let totalVolume = 0
+    let totalSets = 0
+    let totalReps = 0
+    
+    completedWorkouts.forEach((workout) => {
+      workout.exercises.forEach((we) => {
+        we.sets.forEach((set) => {
+          if (set.completed) {
+            totalVolume += set.weight * set.reps
+            totalSets++
+            totalReps += set.reps
+          }
+        })
+      })
+    })
+
+    // Exercise personal records
+    const exerciseStats: Record<string, ExerciseStats> = {}
+    
+    completedWorkouts.forEach((workout) => {
+      workout.exercises.forEach((we) => {
+        if (!exerciseStats[we.exerciseId]) {
+          exerciseStats[we.exerciseId] = {
+            exerciseId: we.exerciseId,
+            maxWeight: 0,
+            totalSets: 0,
+            totalReps: 0,
+            totalVolume: 0,
+            lastDate: '',
+          }
+        }
+        
+        we.sets.forEach((set) => {
+          if (set.completed) {
+            const stats = exerciseStats[we.exerciseId]
+            if (set.weight > stats.maxWeight) {
+              stats.maxWeight = set.weight
+            }
+            stats.totalSets++
+            stats.totalReps += set.reps
+            stats.totalVolume += set.weight * set.reps
+            if (!stats.lastDate || workout.date > stats.lastDate) {
+              stats.lastDate = workout.date
+            }
+          }
+        })
+      })
+    })
+
+    // Top exercises by volume
+    const topExercises = Object.values(exerciseStats)
+      .sort((a, b) => b.totalVolume - a.totalVolume)
+      .slice(0, 5)
+
+    // Personal records (exercises with weight > 0)
+    const personalRecords = Object.values(exerciseStats)
+      .filter((s) => s.maxWeight > 0)
+      .sort((a, b) => b.maxWeight - a.maxWeight)
+      .slice(0, 5)
+
+    // Muscle group distribution
+    const muscleGroupVolume: Record<string, number> = {}
+    completedWorkouts.forEach((workout) => {
+      workout.exercises.forEach((we) => {
+        const exercise = exercisesList.find((e) => e.id === we.exerciseId)
+        if (exercise) {
+          if (!muscleGroupVolume[exercise.muscleGroup]) {
+            muscleGroupVolume[exercise.muscleGroup] = 0
+          }
+          we.sets.forEach((set) => {
+            if (set.completed) {
+              muscleGroupVolume[exercise.muscleGroup] += set.weight * set.reps
+            }
+          })
+        }
+      })
+    })
+
+    const totalMuscleVolume = Object.values(muscleGroupVolume).reduce((a, b) => a + b, 0)
+
+    return {
+      totalWorkouts: completedWorkouts.length,
+      thisWeekWorkouts: thisWeekWorkouts.length,
+      streak,
+      totalVolume,
+      totalSets,
+      totalReps,
+      topExercises,
+      personalRecords,
+      muscleGroupVolume,
+      totalMuscleVolume,
+    }
+  }, [workouts])
+
+  const formatVolume = (volume: number) => {
+    if (volume >= 1000000) {
+      return `${(volume / 1000000).toFixed(1)}M`
+    }
+    if (volume >= 1000) {
+      return `${(volume / 1000).toFixed(1)}K`
+    }
+    return volume.toLocaleString()
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div>
+        <h2 className="text-2xl font-bold tracking-tight">Progress</h2>
+        <p className="text-muted-foreground">Track your workout history and achievements</p>
+      </div>
+
+      {/* Overview Cards */}
+      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <div className="rounded-full bg-muted p-2">
+                <Calendar className="size-5" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold">{stats.thisWeekWorkouts}</p>
+                <p className="text-xs text-muted-foreground">This Week</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <div className="rounded-full bg-muted p-2">
+                <Flame className="size-5" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold">{stats.streak}</p>
+                <p className="text-xs text-muted-foreground">Day Streak</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <div className="rounded-full bg-muted p-2">
+                <Dumbbell className="size-5" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold">{stats.totalWorkouts}</p>
+                <p className="text-xs text-muted-foreground">Total Workouts</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="pt-6">
+            <div className="flex items-center gap-3">
+              <div className="rounded-full bg-muted p-2">
+                <TrendingUp className="size-5" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold">{formatVolume(stats.totalVolume)}</p>
+                <p className="text-xs text-muted-foreground">Total Volume (lbs)</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Muscle Group Distribution */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Muscle Group Distribution</CardTitle>
+          <CardDescription>Volume breakdown by muscle group</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {stats.totalMuscleVolume > 0 ? (
+            <div className="space-y-3">
+              {Object.entries(stats.muscleGroupVolume)
+                .sort(([, a], [, b]) => b - a)
+                .map(([group, volume]) => {
+                  const percentage = (volume / stats.totalMuscleVolume) * 100
+                  return (
+                    <div key={group} className="space-y-1">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="capitalize font-medium">{group}</span>
+                        <span className="text-muted-foreground">
+                          {formatVolume(volume)} lbs ({percentage.toFixed(0)}%)
+                        </span>
+                      </div>
+                      <div className="h-2 bg-muted rounded-full overflow-hidden">
+                        <div
+                          className={cn(
+                            "h-full rounded-full transition-all",
+                            muscleGroupColors[group as keyof typeof muscleGroupColors]?.split(' ')[0] || 'bg-foreground'
+                          )}
+                          style={{ width: `${percentage}%` }}
+                        />
+                      </div>
+                    </div>
+                  )
+                })}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              Complete some workouts to see your muscle group distribution.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-4 md:grid-cols-2">
+        {/* Personal Records */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Trophy className="size-4" />
+              Personal Records
+            </CardTitle>
+            <CardDescription>Your heaviest lifts</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {stats.personalRecords.length > 0 ? (
+              <div className="space-y-3">
+                {stats.personalRecords.map((record, index) => {
+                  const exercise = exercisesList.find((e) => e.id === record.exerciseId)
+                  if (!exercise) return null
+                  return (
+                    <div
+                      key={record.exerciseId}
+                      className="flex items-center justify-between"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className={cn(
+                          "flex items-center justify-center size-6 rounded-full text-xs font-bold",
+                          index === 0 ? "bg-foreground text-background" : "bg-muted"
+                        )}>
+                          {index + 1}
+                        </span>
+                        <div>
+                          <p className="font-medium text-sm">{exercise.name}</p>
+                          <p className={cn(
+                            "text-xs capitalize",
+                            muscleGroupColors[exercise.muscleGroup]
+                          )}>
+                            {exercise.muscleGroup}
+                          </p>
+                        </div>
+                      </div>
+                      <p className="font-bold">{record.maxWeight} lbs</p>
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                Log some weighted exercises to see your personal records.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Top Exercises by Volume */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <Target className="size-4" />
+              Most Trained
+            </CardTitle>
+            <CardDescription>Exercises by total volume</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {stats.topExercises.length > 0 ? (
+              <div className="space-y-3">
+                {stats.topExercises.map((exerciseStat, index) => {
+                  const exercise = exercisesList.find((e) => e.id === exerciseStat.exerciseId)
+                  if (!exercise) return null
+                  return (
+                    <div
+                      key={exerciseStat.exerciseId}
+                      className="flex items-center justify-between"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span className={cn(
+                          "flex items-center justify-center size-6 rounded-full text-xs font-bold",
+                          index === 0 ? "bg-foreground text-background" : "bg-muted"
+                        )}>
+                          {index + 1}
+                        </span>
+                        <div>
+                          <p className="font-medium text-sm">{exercise.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {exerciseStat.totalSets} sets
+                          </p>
+                        </div>
+                      </div>
+                      <p className="text-sm text-muted-foreground">
+                        {formatVolume(exerciseStat.totalVolume)} lbs
+                      </p>
+                    </div>
+                  )
+                })}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                Complete some workouts to see your most trained exercises.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Recent Activity */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Recent Activity</CardTitle>
+          <CardDescription>Your last completed workouts</CardDescription>
+        </CardHeader>
+        <CardContent>
+          {workouts.filter((w) => w.completed && w.exercises.length > 0).length > 0 ? (
+            <div className="space-y-3">
+              {workouts
+                .filter((w) => w.completed && w.exercises.length > 0)
+                .sort((a, b) => b.date.localeCompare(a.date))
+                .slice(0, 5)
+                .map((workout) => {
+                  const totalSets = workout.exercises.reduce(
+                    (acc, we) => acc + we.sets.filter((s) => s.completed).length,
+                    0
+                  )
+                  const totalVolume = workout.exercises.reduce((acc, we) => {
+                    return acc + we.sets.reduce((setAcc, set) => {
+                      if (set.completed) {
+                        return setAcc + set.weight * set.reps
+                      }
+                      return setAcc
+                    }, 0)
+                  }, 0)
+                  
+                  return (
+                    <div
+                      key={workout.id}
+                      className="flex items-center justify-between py-2 border-b last:border-0"
+                    >
+                      <div>
+                        <p className="font-medium">{workout.name}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {new Date(workout.date + 'T00:00:00').toLocaleDateString('en-US', {
+                            weekday: 'short',
+                            month: 'short',
+                            day: 'numeric',
+                          })}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm font-medium">{totalSets} sets</p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatVolume(totalVolume)} lbs
+                        </p>
+                      </div>
+                    </div>
+                  )
+                })}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              No completed workouts yet. Finish a workout to see your activity.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
