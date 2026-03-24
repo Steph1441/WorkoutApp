@@ -232,7 +232,7 @@ export function StatsOverview({ workouts }: StatsOverviewProps) {
               </div>
               <div>
                 <p className="text-xl sm:text-2xl font-bold tabular-nums">{formatVolume(stats.totalVolume)}</p>
-                <p className="text-[10px] sm:text-xs text-muted-foreground">Volume (lbs)</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">Volume (kg)</p>
               </div>
             </div>
           </CardContent>
@@ -257,7 +257,7 @@ export function StatsOverview({ workouts }: StatsOverviewProps) {
                       <div className="flex items-center justify-between text-xs sm:text-sm">
                         <span className="capitalize font-medium">{group}</span>
                         <span className="text-muted-foreground tabular-nums">
-                          {formatVolume(volume)} lbs ({percentage.toFixed(0)}%)
+                          {formatVolume(volume)} kg ({percentage.toFixed(0)}%)
                         </span>
                       </div>
                       <div className="h-1.5 sm:h-2 bg-muted rounded-full overflow-hidden">
@@ -319,7 +319,7 @@ export function StatsOverview({ workouts }: StatsOverviewProps) {
                           </p>
                         </div>
                       </div>
-                      <p className="font-bold text-sm sm:text-base tabular-nums shrink-0">{record.maxWeight} lbs</p>
+                      <p className="font-bold text-sm sm:text-base tabular-nums shrink-0">{record.maxWeight} kg</p>
                     </div>
                   )
                 })}
@@ -367,7 +367,7 @@ export function StatsOverview({ workouts }: StatsOverviewProps) {
                         </div>
                       </div>
                       <p className="text-xs sm:text-sm text-muted-foreground tabular-nums shrink-0">
-                        {formatVolume(exerciseStat.totalVolume)} lbs
+                        {formatVolume(exerciseStat.totalVolume)} kg
                       </p>
                     </div>
                   )
@@ -427,7 +427,7 @@ export function StatsOverview({ workouts }: StatsOverviewProps) {
                       <div className="text-right shrink-0 ml-3">
                         <p className="text-xs sm:text-sm font-medium tabular-nums">{totalSets} sets</p>
                         <p className="text-[10px] sm:text-xs text-muted-foreground tabular-nums">
-                          {formatVolume(totalVolume)} lbs
+                          {formatVolume(totalVolume)} kg
                         </p>
                       </div>
                     </div>

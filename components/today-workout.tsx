@@ -321,7 +321,7 @@ export function TodayWorkout({
                     <div className="grid grid-cols-[24px_1fr_1fr_52px] sm:grid-cols-[28px_1fr_1fr_60px] gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-medium text-muted-foreground px-0.5">
                       <span></span>
                       <span>Reps</span>
-                      <span>Weight (lbs)</span>
+                      <span>Weight (kg)</span>
                       <span></span>
                     </div>
                     {workoutExercise.sets.map((set, index) => (
