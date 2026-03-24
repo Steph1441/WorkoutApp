@@ -78,18 +78,19 @@ export function RoutinesLibrary({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-start sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Routines</h2>
-          <p className="text-muted-foreground">Save and reuse your favorite workouts</p>
+          <p className="text-sm text-muted-foreground mt-0.5">Save and reuse your favorite workouts</p>
         </div>
         <Sheet open={isCreateOpen} onOpenChange={setIsCreateOpen}>
           <SheetTrigger asChild>
-            <Button>
-              <Plus className="size-4 mr-2" />
-              New Routine
+            <Button size="sm" className="shrink-0 h-9">
+              <Plus className="size-4 mr-1.5" />
+              <span className="hidden sm:inline">New Routine</span>
+              <span className="sm:hidden">New</span>
             </Button>
           </SheetTrigger>
           <SheetContent>
@@ -160,7 +161,7 @@ export function RoutinesLibrary({
 
       {/* Routines Grid */}
       {routines.length > 0 ? (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {routines.map((routine) => {
             const isExpanded = expandedRoutine === routine.id
             
@@ -172,19 +173,19 @@ export function RoutinesLibrary({
                   isExpanded && "ring-1 ring-border"
                 )}
               >
-                <CardHeader className="pb-2">
-                  <div className="flex items-start justify-between">
+                <CardHeader className="p-3 sm:p-4 pb-2">
+                  <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
-                      <CardTitle className="text-lg truncate">{routine.name}</CardTitle>
+                      <CardTitle className="text-base sm:text-lg truncate">{routine.name}</CardTitle>
                       {routine.description && (
-                        <CardDescription className="mt-1 truncate">
+                        <CardDescription className="mt-0.5 text-xs sm:text-sm truncate">
                           {routine.description}
                         </CardDescription>
                       )}
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="size-8 shrink-0">
+                        <Button variant="ghost" size="icon" className="size-8 shrink-0 -mr-1">
                           <MoreHorizontal className="size-4" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -205,30 +206,30 @@ export function RoutinesLibrary({
                     </DropdownMenu>
                   </div>
                 </CardHeader>
-                <CardContent>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground mb-3">
-                    <Dumbbell className="size-4" />
+                <CardContent className="p-3 sm:p-4 pt-0">
+                  <div className="flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground mb-2.5">
+                    <Dumbbell className="size-3.5" />
                     <span>{routine.exercises.length} exercise{routine.exercises.length !== 1 ? 's' : ''}</span>
                   </div>
 
                   {/* Exercise List Preview */}
-                  <div className="space-y-1.5">
+                  <div className="space-y-1">
                     {(isExpanded ? routine.exercises : routine.exercises.slice(0, 3)).map((re, index) => {
                       const exercise = exercisesList.find((e) => e.id === re.exerciseId)
                       if (!exercise) return null
                       return (
                         <div
                           key={index}
-                          className="flex items-center justify-between text-sm py-1"
+                          className="flex items-center justify-between text-xs sm:text-sm py-0.5"
                         >
-                          <div className="flex items-center gap-2 min-w-0">
+                          <div className="flex items-center gap-1.5 min-w-0">
                             <span className={cn(
-                              "size-2 rounded-full shrink-0",
+                              "size-1.5 sm:size-2 rounded-full shrink-0",
                               muscleGroupColors[exercise.muscleGroup].split(' ')[0]
                             )} />
                             <span className="truncate">{exercise.name}</span>
                           </div>
-                          <span className="text-muted-foreground text-xs shrink-0 ml-2">
+                          <span className="text-muted-foreground text-[10px] sm:text-xs shrink-0 ml-2 tabular-nums">
                             {re.defaultSets}x{re.defaultReps}
                           </span>
                         </div>
@@ -237,7 +238,7 @@ export function RoutinesLibrary({
                     {routine.exercises.length > 3 && (
                       <button
                         onClick={() => setExpandedRoutine(isExpanded ? null : routine.id)}
-                        className="text-sm text-muted-foreground hover:text-foreground transition-colors pt-1"
+                        className="text-xs text-muted-foreground hover:text-foreground transition-colors pt-0.5"
                       >
                         {isExpanded ? 'Show less' : `+${routine.exercises.length - 3} more`}
                       </button>
@@ -246,10 +247,10 @@ export function RoutinesLibrary({
 
                   <Button
                     variant="outline"
-                    className="w-full mt-4"
+                    className="w-full mt-3 h-9"
                     onClick={() => onApplyRoutine(routine.id)}
                   >
-                    <Play className="size-4 mr-2" />
+                    <Play className="size-3.5 mr-1.5" />
                     Start Today
                   </Button>
                 </CardContent>
@@ -259,16 +260,16 @@ export function RoutinesLibrary({
         </div>
       ) : (
         <Card className="border-dashed">
-          <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="rounded-full bg-muted p-4 mb-4">
-              <FileText className="size-8 text-muted-foreground" />
+          <CardContent className="flex flex-col items-center justify-center py-10 sm:py-12 text-center px-4">
+            <div className="rounded-full bg-muted p-3 sm:p-4 mb-3">
+              <FileText className="size-6 sm:size-8 text-muted-foreground" />
             </div>
-            <h3 className="text-lg font-semibold mb-2">No routines yet</h3>
-            <p className="text-sm text-muted-foreground mb-6 max-w-sm">
+            <h3 className="text-base sm:text-lg font-semibold mb-1.5">No routines yet</h3>
+            <p className="text-xs sm:text-sm text-muted-foreground mb-5 max-w-xs">
               Create routines to quickly set up your workouts. Start by saving one of your existing workouts.
             </p>
-            <Button onClick={() => setIsCreateOpen(true)}>
-              <Plus className="size-4 mr-2" />
+            <Button onClick={() => setIsCreateOpen(true)} className="h-9">
+              <Plus className="size-4 mr-1.5" />
               Create Your First Routine
             </Button>
           </CardContent>

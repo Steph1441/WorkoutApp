@@ -70,33 +70,36 @@ export function WeekPlanner({
   const totalPlanned = weekWorkouts.length
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header with Week Navigation */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Week Planner</h2>
-          <p className="text-muted-foreground">{weekLabel}</p>
+          <p className="text-sm text-muted-foreground mt-0.5">{weekLabel}</p>
         </div>
         <div className="flex items-center gap-1">
           <Button
-            variant="outline"
+            variant="ghost"
             size="icon"
+            className="size-8"
             onClick={() => setWeekOffset((prev) => prev - 1)}
           >
             <ChevronLeft className="size-4" />
           </Button>
           {weekOffset !== 0 && (
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
+              className="h-8 px-2.5 text-xs"
               onClick={() => setWeekOffset(0)}
             >
               Today
             </Button>
           )}
           <Button
-            variant="outline"
+            variant="ghost"
             size="icon"
+            className="size-8"
             onClick={() => setWeekOffset((prev) => prev + 1)}
           >
             <ChevronRight className="size-4" />
@@ -107,14 +110,14 @@ export function WeekPlanner({
       {/* Week Stats */}
       {totalPlanned > 0 && (
         <Card>
-          <CardContent className="py-4">
-            <div className="flex items-center justify-between">
+          <CardContent className="py-3 sm:py-4">
+            <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-sm text-muted-foreground">This Week</p>
-                <p className="text-2xl font-bold">
+                <p className="text-xs sm:text-sm text-muted-foreground">This Week</p>
+                <p className="text-xl sm:text-2xl font-bold tabular-nums">
                   {completedWorkouts}/{totalPlanned}
                 </p>
-                <p className="text-xs text-muted-foreground">workouts completed</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">workouts completed</p>
               </div>
               <div className="flex gap-1">
                 {weekDates.map((date) => {
@@ -125,7 +128,7 @@ export function WeekPlanner({
                     <div
                       key={date}
                       className={cn(
-                        'size-3 rounded-full',
+                        'size-2.5 sm:size-3 rounded-full transition-colors',
                         !hasWorkout && 'bg-muted',
                         hasWorkout && !isCompleted && 'bg-foreground/30',
                         isCompleted && 'bg-foreground'
@@ -140,11 +143,10 @@ export function WeekPlanner({
       )}
 
       {/* Week Days Grid */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-7">
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-2.5">
         {weekDates.map((date, index) => {
           const workout = getWorkoutForDate(date)
           const isToday = date === todayStr
-          const isPast = date < todayStr
           const hasWorkout = workout && workout.exercises.length > 0
           const isRestDay = workout && workout.exercises.length === 0
 
@@ -152,53 +154,53 @@ export function WeekPlanner({
             <Card
               key={date}
               className={cn(
-                'cursor-pointer transition-all hover:shadow-md',
-                isToday && 'ring-2 ring-foreground ring-offset-2',
-                workout?.completed && 'bg-muted/50'
+                'cursor-pointer transition-all hover:bg-muted/30 active:scale-[0.98]',
+                isToday && 'ring-2 ring-foreground ring-offset-2 ring-offset-background',
+                workout?.completed && 'bg-muted/40'
               )}
               onClick={() => onSelectDate(date)}
             >
-              <CardHeader className="pb-2">
+              <CardHeader className="p-2.5 sm:p-3 pb-1.5 sm:pb-2">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className={cn(
-                      'text-xs font-medium',
+                      'text-[10px] sm:text-xs font-medium uppercase tracking-wide',
                       isToday ? 'text-foreground' : 'text-muted-foreground'
                     )}>
                       {isToday ? 'Today' : dayNames[index]}
                     </p>
-                    <CardTitle className="text-lg">
+                    <CardTitle className="text-base sm:text-lg tabular-nums">
                       {new Date(date + 'T00:00:00').getDate()}
                     </CardTitle>
                   </div>
                   {workout?.completed && (
-                    <div className="rounded-full bg-foreground p-1">
-                      <Check className="size-3 text-background" />
+                    <div className="rounded-full bg-foreground p-0.5 sm:p-1">
+                      <Check className="size-2.5 sm:size-3 text-background" />
                     </div>
                   )}
                 </div>
               </CardHeader>
-              <CardContent className="pt-0">
+              <CardContent className="p-2.5 sm:p-3 pt-0">
                 {hasWorkout ? (
                   <div>
                     <p className={cn(
-                      'font-medium text-sm truncate',
+                      'font-medium text-xs sm:text-sm truncate',
                       workout.completed && 'text-muted-foreground'
                     )}>
                       {workout.name}
                     </p>
-                    <p className="text-xs text-muted-foreground mt-1">
+                    <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">
                       {workout.exercises.length} exercise{workout.exercises.length !== 1 ? 's' : ''}
                     </p>
-                    {/* Exercise preview */}
-                    <div className="mt-2 space-y-1 hidden sm:block lg:hidden xl:block">
+                    {/* Exercise preview - hide on mobile for cleaner look */}
+                    <div className="mt-1.5 space-y-0.5 hidden lg:block">
                       {workout.exercises.slice(0, 2).map((we) => {
                         const exercise = exercisesList.find((e) => e.id === we.exerciseId)
                         return exercise ? (
                           <p
                             key={we.id}
                             className={cn(
-                              'text-xs truncate',
+                              'text-[10px] truncate',
                               we.completed ? 'text-muted-foreground line-through' : 'text-muted-foreground'
                             )}
                           >
@@ -207,27 +209,27 @@ export function WeekPlanner({
                         ) : null
                       })}
                       {workout.exercises.length > 2 && (
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-[10px] text-muted-foreground">
                           +{workout.exercises.length - 2} more
                         </p>
                       )}
                     </div>
                   </div>
                 ) : isRestDay ? (
-                  <p className="text-sm text-muted-foreground">Rest Day</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground">Rest Day</p>
                 ) : (
-                  <div className="flex flex-col gap-2">
-                    <p className="text-sm text-muted-foreground">No workout</p>
+                  <div className="flex flex-col gap-1.5">
+                    <p className="text-xs text-muted-foreground">No workout</p>
                     {routines.length > 0 && (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                          <Button variant="outline" size="sm" className="w-full">
+                          <Button variant="outline" size="sm" className="w-full h-7 text-xs">
                             <Copy className="size-3 mr-1" />
                             Add
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="start">
-                          <DropdownMenuLabel>Apply Routine</DropdownMenuLabel>
+                          <DropdownMenuLabel className="text-xs">Apply Routine</DropdownMenuLabel>
                           <DropdownMenuSeparator />
                           {routines.map((routine) => (
                             <DropdownMenuItem
@@ -236,6 +238,7 @@ export function WeekPlanner({
                                 e.stopPropagation()
                                 onApplyRoutine(routine.id, date)
                               }}
+                              className="text-sm"
                             >
                               {routine.name}
                             </DropdownMenuItem>
@@ -253,20 +256,20 @@ export function WeekPlanner({
 
       {/* Quick Actions */}
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Quick Actions</CardTitle>
+        <CardHeader className="pb-2 sm:pb-3">
+          <CardTitle className="text-sm sm:text-base">Quick Actions</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
+        <CardContent className="flex flex-wrap gap-1.5 sm:gap-2">
           {routines.slice(0, 4).map((routine) => (
             <DropdownMenu key={routine.id}>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm">
-                  <Dumbbell className="size-3 mr-2" />
+                <Button variant="outline" size="sm" className="h-8 text-xs sm:text-sm">
+                  <Dumbbell className="size-3 mr-1.5" />
                   {routine.name}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent>
-                <DropdownMenuLabel>Apply to</DropdownMenuLabel>
+                <DropdownMenuLabel className="text-xs">Apply to</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {weekDates.map((date, index) => {
                   const dateObj = new Date(date + 'T00:00:00')
@@ -274,6 +277,7 @@ export function WeekPlanner({
                     <DropdownMenuItem
                       key={date}
                       onClick={() => onApplyRoutine(routine.id, date)}
+                      className="text-sm"
                     >
                       {fullDayNames[index]} ({dateObj.getDate()})
                     </DropdownMenuItem>

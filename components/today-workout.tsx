@@ -122,38 +122,38 @@ export function TodayWorkout({
 
   if (!workout) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-5">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">
-            {isToday ? 'Today' : dayName}
-          </h2>
-          <p className="text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {date.toLocaleDateString('en-US', { 
-              weekday: isToday ? 'long' : undefined, 
+              weekday: 'long', 
               month: 'long', 
               day: 'numeric' 
             })}
           </p>
+          <h2 className="text-2xl font-bold tracking-tight mt-1">
+            {isToday ? "Today's Workout" : dayName}
+          </h2>
         </div>
 
         <Card className="border-dashed">
-          <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="rounded-full bg-muted p-4 mb-4">
-              <FileText className="size-8 text-muted-foreground" />
+          <CardContent className="flex flex-col items-center justify-center py-10 sm:py-12 text-center px-4">
+            <div className="rounded-full bg-muted p-3 sm:p-4 mb-4">
+              <FileText className="size-6 sm:size-8 text-muted-foreground" />
             </div>
-            <h3 className="text-lg font-semibold mb-2">No workout planned</h3>
-            <p className="text-sm text-muted-foreground mb-6 max-w-sm">
-              Start from scratch or use one of your saved routines to quickly set up your workout.
+            <h3 className="text-base sm:text-lg font-semibold mb-1.5">No workout planned</h3>
+            <p className="text-sm text-muted-foreground mb-5 sm:mb-6 max-w-xs">
+              Start from scratch or use a saved routine to quickly set up your workout.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button onClick={onCreateWorkout}>
+            <div className="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
+              <Button onClick={onCreateWorkout} className="w-full sm:w-auto">
                 <Plus className="size-4 mr-2" />
                 New Workout
               </Button>
               {routines.length > 0 && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="outline">
+                    <Button variant="outline" className="w-full sm:w-auto">
                       Use Routine
                       <ChevronDown className="size-4 ml-2" />
                     </Button>
@@ -181,11 +181,11 @@ export function TodayWorkout({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground mb-1">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-muted-foreground">
             {date.toLocaleDateString('en-US', { 
               weekday: 'long', 
               month: 'long', 
@@ -193,7 +193,7 @@ export function TodayWorkout({
             })}
           </p>
           {editingName ? (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 mt-1">
               <Input
                 value={tempName}
                 onChange={(e) => setTempName(e.target.value)}
@@ -202,23 +202,23 @@ export function TodayWorkout({
                   if (e.key === 'Enter') handleSaveName()
                   if (e.key === 'Escape') setEditingName(false)
                 }}
-                className="h-9 text-xl font-bold w-48"
+                className="h-9 text-xl font-bold max-w-[200px]"
                 autoFocus
               />
             </div>
           ) : (
             <button
               onClick={handleStartEditing}
-              className="flex items-center gap-2 group"
+              className="flex items-center gap-2 group mt-1"
             >
-              <h2 className="text-2xl font-bold tracking-tight">{workout.name}</h2>
-              <Pencil className="size-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+              <h2 className="text-2xl font-bold tracking-tight truncate">{workout.name}</h2>
+              <Pencil className="size-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
             </button>
           )}
         </div>
         {totalCount > 0 && (
-          <div className="text-right">
-            <p className="text-sm font-medium">{completedCount}/{totalCount}</p>
+          <div className="text-right shrink-0">
+            <p className="text-sm font-semibold tabular-nums">{completedCount}/{totalCount}</p>
             <p className="text-xs text-muted-foreground">completed</p>
           </div>
         )}
@@ -226,16 +226,16 @@ export function TodayWorkout({
 
       {/* Progress Bar */}
       {totalCount > 0 && (
-        <div className="h-2 bg-muted rounded-full overflow-hidden">
+        <div className="h-1.5 bg-muted rounded-full overflow-hidden">
           <div
-            className="h-full bg-foreground transition-all duration-300"
+            className="h-full bg-foreground transition-all duration-300 ease-out"
             style={{ width: `${progress}%` }}
           />
         </div>
       )}
 
       {/* Exercises */}
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         {workout.exercises.map((workoutExercise) => {
           const exercise = exercisesList.find((e) => e.id === workoutExercise.exerciseId)
           if (!exercise) return null
@@ -246,36 +246,37 @@ export function TodayWorkout({
           return (
             <Card key={workoutExercise.id} className={cn(
               "transition-colors",
-              workoutExercise.completed && "bg-muted/50"
+              workoutExercise.completed && "bg-muted/40"
             )}>
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
+              <CardHeader className="p-3 sm:p-4 pb-2 sm:pb-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                     <Checkbox
                       checked={workoutExercise.completed}
                       onCheckedChange={() => onToggleExerciseComplete(workoutExercise.id)}
+                      className="shrink-0"
                     />
-                    <div>
+                    <div className="min-w-0">
                       <CardTitle className={cn(
-                        "text-base font-semibold",
+                        "text-sm sm:text-base font-semibold truncate",
                         workoutExercise.completed && "line-through text-muted-foreground"
                       )}>
                         {exercise.name}
                       </CardTitle>
-                      <div className="flex items-center gap-2 mt-1">
+                      <div className="flex items-center gap-1.5 sm:gap-2 mt-0.5">
                         <span className={cn(
-                          "text-xs px-2 py-0.5 rounded-full font-medium capitalize",
+                          "text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded-full font-medium capitalize",
                           muscleGroupColors[exercise.muscleGroup]
                         )}>
                           {exercise.muscleGroup}
                         </span>
-                        <span className="text-xs text-muted-foreground">
+                        <span className="text-[10px] sm:text-xs text-muted-foreground tabular-nums">
                           {completedSets}/{workoutExercise.sets.length} sets
                         </span>
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center shrink-0">
                     <Button
                       variant="ghost"
                       size="icon"
@@ -314,21 +315,21 @@ export function TodayWorkout({
               </CardHeader>
 
               {isExpanded && (
-                <CardContent className="pt-2">
+                <CardContent className="px-3 sm:px-4 pt-1 pb-3 sm:pb-4">
                   {/* Sets */}
-                  <div className="space-y-2">
-                    <div className="grid grid-cols-[auto_1fr_1fr_auto] gap-2 text-xs font-medium text-muted-foreground px-1">
-                      <span className="w-6"></span>
+                  <div className="space-y-1.5">
+                    <div className="grid grid-cols-[24px_1fr_1fr_52px] sm:grid-cols-[28px_1fr_1fr_60px] gap-1.5 sm:gap-2 text-[10px] sm:text-xs font-medium text-muted-foreground px-0.5">
+                      <span></span>
                       <span>Reps</span>
                       <span>Weight (lbs)</span>
-                      <span className="w-8"></span>
+                      <span></span>
                     </div>
                     {workoutExercise.sets.map((set, index) => (
                       <div
                         key={set.id}
-                        className="grid grid-cols-[auto_1fr_1fr_auto] gap-2 items-center"
+                        className="grid grid-cols-[24px_1fr_1fr_52px] sm:grid-cols-[28px_1fr_1fr_60px] gap-1.5 sm:gap-2 items-center"
                       >
-                        <span className="w-6 text-xs text-muted-foreground text-center">
+                        <span className="text-xs text-muted-foreground text-center tabular-nums">
                           {index + 1}
                         </span>
                         <Input
@@ -339,7 +340,7 @@ export function TodayWorkout({
                               reps: parseInt(e.target.value) || 0,
                             })
                           }
-                          className="h-9"
+                          className="h-8 sm:h-9 text-sm"
                         />
                         <Input
                           type="number"
@@ -349,9 +350,9 @@ export function TodayWorkout({
                               weight: parseInt(e.target.value) || 0,
                             })
                           }
-                          className="h-9"
+                          className="h-8 sm:h-9 text-sm"
                         />
-                        <div className="flex items-center gap-1">
+                        <div className="flex items-center justify-end gap-0.5">
                           <Checkbox
                             checked={set.completed}
                             onCheckedChange={(checked) =>
@@ -376,21 +377,21 @@ export function TodayWorkout({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="w-full mt-2"
+                      className="w-full mt-1.5 h-8"
                       onClick={() => onAddSet(workoutExercise.id)}
                     >
-                      <Plus className="size-4 mr-2" />
+                      <Plus className="size-4 mr-1.5" />
                       Add Set
                     </Button>
                   </div>
 
                   {/* Notes */}
-                  <div className="mt-4 pt-4 border-t">
+                  <div className="mt-3 pt-3 border-t">
                     <Input
                       placeholder="Add notes..."
                       value={workoutExercise.notes}
                       onChange={(e) => onUpdateNotes(workoutExercise.id, e.target.value)}
-                      className="text-sm"
+                      className="text-sm h-8 sm:h-9"
                     />
                   </div>
                 </CardContent>
@@ -403,32 +404,32 @@ export function TodayWorkout({
       {/* Add Exercise */}
       <Sheet open={isAddExerciseOpen} onOpenChange={setIsAddExerciseOpen}>
         <SheetTrigger asChild>
-          <Button variant="outline" className="w-full">
+          <Button variant="outline" className="w-full h-10">
             <Plus className="size-4 mr-2" />
             Add Exercise
           </Button>
         </SheetTrigger>
-        <SheetContent side="bottom" className="h-[80vh]">
-          <SheetHeader>
+        <SheetContent side="bottom" className="h-[85vh] sm:h-[70vh]">
+          <SheetHeader className="pb-2">
             <SheetTitle>Add Exercise</SheetTitle>
           </SheetHeader>
-          <div className="mt-4 space-y-4 overflow-auto h-[calc(100%-4rem)]">
-            <div className="relative">
+          <div className="flex flex-col h-[calc(100%-3rem)] gap-3">
+            <div className="relative shrink-0">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
                 placeholder="Search exercises..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9"
+                className="pl-9 h-10"
               />
             </div>
-            <div className="space-y-4 pr-2">
+            <div className="flex-1 overflow-auto space-y-4 pr-1">
               {Object.entries(groupedExercises).map(([group, exercises]) => (
                 <div key={group}>
-                  <h4 className="text-sm font-semibold capitalize mb-2 text-muted-foreground">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider mb-2 text-muted-foreground sticky top-0 bg-background py-1">
                     {group}
                   </h4>
-                  <div className="space-y-1">
+                  <div className="space-y-0.5">
                     {exercises.map((exercise) => {
                       const isAdded = workout.exercises.some(
                         (we) => we.exerciseId === exercise.id
@@ -443,13 +444,13 @@ export function TodayWorkout({
                           }}
                           disabled={isAdded}
                           className={cn(
-                            "w-full flex items-center justify-between p-3 rounded-lg text-left transition-colors",
+                            "w-full flex items-center justify-between p-2.5 sm:p-3 rounded-lg text-left transition-colors",
                             isAdded
-                              ? "bg-muted text-muted-foreground cursor-not-allowed"
-                              : "hover:bg-muted"
+                              ? "bg-muted/50 text-muted-foreground cursor-not-allowed"
+                              : "hover:bg-muted active:bg-muted"
                           )}
                         >
-                          <span className="font-medium">{exercise.name}</span>
+                          <span className="font-medium text-sm">{exercise.name}</span>
                           {isAdded && (
                             <Check className="size-4 text-muted-foreground" />
                           )}
@@ -468,7 +469,7 @@ export function TodayWorkout({
       {totalCount > 0 && !workout.completed && (
         <Button
           onClick={onMarkComplete}
-          className="w-full"
+          className="w-full h-11"
           size="lg"
         >
           <Check className="size-4 mr-2" />
@@ -477,13 +478,13 @@ export function TodayWorkout({
       )}
 
       {workout.completed && (
-        <Card className="bg-muted/50 border-dashed">
-          <CardContent className="py-6 text-center">
-            <div className="inline-flex items-center justify-center size-12 rounded-full bg-foreground text-background mb-3">
-              <Check className="size-6" />
+        <Card className="bg-muted/40 border-dashed">
+          <CardContent className="py-5 sm:py-6 text-center">
+            <div className="inline-flex items-center justify-center size-10 sm:size-12 rounded-full bg-foreground text-background mb-2.5">
+              <Check className="size-5 sm:size-6" />
             </div>
-            <h3 className="font-semibold">Workout Complete!</h3>
-            <p className="text-sm text-muted-foreground">Great job finishing your workout.</p>
+            <h3 className="font-semibold text-sm sm:text-base">Workout Complete!</h3>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">Great job finishing your workout.</p>
           </CardContent>
         </Card>
       )}

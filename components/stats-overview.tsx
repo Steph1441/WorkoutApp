@@ -173,66 +173,66 @@ export function StatsOverview({ workouts }: StatsOverviewProps) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
       <div>
         <h2 className="text-2xl font-bold tracking-tight">Progress</h2>
-        <p className="text-muted-foreground">Track your workout history and achievements</p>
+        <p className="text-sm text-muted-foreground mt-0.5">Track your workout history and achievements</p>
       </div>
 
       {/* Overview Cards */}
-      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-2.5 sm:gap-3 grid-cols-2 lg:grid-cols-4">
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <div className="rounded-full bg-muted p-2">
-                <Calendar className="size-5" />
+          <CardContent className="p-3 sm:p-4">
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <div className="rounded-full bg-muted p-2 shrink-0">
+                <Calendar className="size-4 sm:size-5" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{stats.thisWeekWorkouts}</p>
-                <p className="text-xs text-muted-foreground">This Week</p>
+                <p className="text-xl sm:text-2xl font-bold tabular-nums">{stats.thisWeekWorkouts}</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">This Week</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <div className="rounded-full bg-muted p-2">
-                <Flame className="size-5" />
+          <CardContent className="p-3 sm:p-4">
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <div className="rounded-full bg-muted p-2 shrink-0">
+                <Flame className="size-4 sm:size-5" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{stats.streak}</p>
-                <p className="text-xs text-muted-foreground">Day Streak</p>
+                <p className="text-xl sm:text-2xl font-bold tabular-nums">{stats.streak}</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">Day Streak</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <div className="rounded-full bg-muted p-2">
-                <Dumbbell className="size-5" />
+          <CardContent className="p-3 sm:p-4">
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <div className="rounded-full bg-muted p-2 shrink-0">
+                <Dumbbell className="size-4 sm:size-5" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{stats.totalWorkouts}</p>
-                <p className="text-xs text-muted-foreground">Total Workouts</p>
+                <p className="text-xl sm:text-2xl font-bold tabular-nums">{stats.totalWorkouts}</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">Total Workouts</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <div className="rounded-full bg-muted p-2">
-                <TrendingUp className="size-5" />
+          <CardContent className="p-3 sm:p-4">
+            <div className="flex items-center gap-2.5 sm:gap-3">
+              <div className="rounded-full bg-muted p-2 shrink-0">
+                <TrendingUp className="size-4 sm:size-5" />
               </div>
               <div>
-                <p className="text-2xl font-bold">{formatVolume(stats.totalVolume)}</p>
-                <p className="text-xs text-muted-foreground">Total Volume (lbs)</p>
+                <p className="text-xl sm:text-2xl font-bold tabular-nums">{formatVolume(stats.totalVolume)}</p>
+                <p className="text-[10px] sm:text-xs text-muted-foreground">Volume (lbs)</p>
               </div>
             </div>
           </CardContent>
@@ -241,26 +241,26 @@ export function StatsOverview({ workouts }: StatsOverviewProps) {
 
       {/* Muscle Group Distribution */}
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Muscle Group Distribution</CardTitle>
-          <CardDescription>Volume breakdown by muscle group</CardDescription>
+        <CardHeader className="pb-2 sm:pb-3">
+          <CardTitle className="text-sm sm:text-base">Muscle Group Distribution</CardTitle>
+          <CardDescription className="text-xs sm:text-sm">Volume breakdown by muscle group</CardDescription>
         </CardHeader>
         <CardContent>
           {stats.totalMuscleVolume > 0 ? (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {Object.entries(stats.muscleGroupVolume)
                 .sort(([, a], [, b]) => b - a)
                 .map(([group, volume]) => {
                   const percentage = (volume / stats.totalMuscleVolume) * 100
                   return (
                     <div key={group} className="space-y-1">
-                      <div className="flex items-center justify-between text-sm">
+                      <div className="flex items-center justify-between text-xs sm:text-sm">
                         <span className="capitalize font-medium">{group}</span>
-                        <span className="text-muted-foreground">
+                        <span className="text-muted-foreground tabular-nums">
                           {formatVolume(volume)} lbs ({percentage.toFixed(0)}%)
                         </span>
                       </div>
-                      <div className="h-2 bg-muted rounded-full overflow-hidden">
+                      <div className="h-1.5 sm:h-2 bg-muted rounded-full overflow-hidden">
                         <div
                           className={cn(
                             "h-full rounded-full transition-all",
@@ -274,58 +274,58 @@ export function StatsOverview({ workouts }: StatsOverviewProps) {
                 })}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground text-center py-4">
+            <p className="text-xs sm:text-sm text-muted-foreground text-center py-4">
               Complete some workouts to see your muscle group distribution.
             </p>
           )}
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         {/* Personal Records */}
         <Card>
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
+          <CardHeader className="pb-2 sm:pb-3">
+            <CardTitle className="text-sm sm:text-base flex items-center gap-2">
               <Trophy className="size-4" />
               Personal Records
             </CardTitle>
-            <CardDescription>Your heaviest lifts</CardDescription>
+            <CardDescription className="text-xs sm:text-sm">Your heaviest lifts</CardDescription>
           </CardHeader>
           <CardContent>
             {stats.personalRecords.length > 0 ? (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {stats.personalRecords.map((record, index) => {
                   const exercise = exercisesList.find((e) => e.id === record.exerciseId)
                   if (!exercise) return null
                   return (
                     <div
                       key={record.exerciseId}
-                      className="flex items-center justify-between"
+                      className="flex items-center justify-between gap-2"
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                         <span className={cn(
-                          "flex items-center justify-center size-6 rounded-full text-xs font-bold",
+                          "flex items-center justify-center size-5 sm:size-6 rounded-full text-[10px] sm:text-xs font-bold shrink-0",
                           index === 0 ? "bg-foreground text-background" : "bg-muted"
                         )}>
                           {index + 1}
                         </span>
-                        <div>
-                          <p className="font-medium text-sm">{exercise.name}</p>
+                        <div className="min-w-0">
+                          <p className="font-medium text-xs sm:text-sm truncate">{exercise.name}</p>
                           <p className={cn(
-                            "text-xs capitalize",
+                            "text-[10px] sm:text-xs capitalize",
                             muscleGroupColors[exercise.muscleGroup]
                           )}>
                             {exercise.muscleGroup}
                           </p>
                         </div>
                       </div>
-                      <p className="font-bold">{record.maxWeight} lbs</p>
+                      <p className="font-bold text-sm sm:text-base tabular-nums shrink-0">{record.maxWeight} lbs</p>
                     </div>
                   )
                 })}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground text-center py-4">
+              <p className="text-xs sm:text-sm text-muted-foreground text-center py-4">
                 Log some weighted exercises to see your personal records.
               </p>
             )}
@@ -334,39 +334,39 @@ export function StatsOverview({ workouts }: StatsOverviewProps) {
 
         {/* Top Exercises by Volume */}
         <Card>
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
+          <CardHeader className="pb-2 sm:pb-3">
+            <CardTitle className="text-sm sm:text-base flex items-center gap-2">
               <Target className="size-4" />
               Most Trained
             </CardTitle>
-            <CardDescription>Exercises by total volume</CardDescription>
+            <CardDescription className="text-xs sm:text-sm">Exercises by total volume</CardDescription>
           </CardHeader>
           <CardContent>
             {stats.topExercises.length > 0 ? (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {stats.topExercises.map((exerciseStat, index) => {
                   const exercise = exercisesList.find((e) => e.id === exerciseStat.exerciseId)
                   if (!exercise) return null
                   return (
                     <div
                       key={exerciseStat.exerciseId}
-                      className="flex items-center justify-between"
+                      className="flex items-center justify-between gap-2"
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
                         <span className={cn(
-                          "flex items-center justify-center size-6 rounded-full text-xs font-bold",
+                          "flex items-center justify-center size-5 sm:size-6 rounded-full text-[10px] sm:text-xs font-bold shrink-0",
                           index === 0 ? "bg-foreground text-background" : "bg-muted"
                         )}>
                           {index + 1}
                         </span>
-                        <div>
-                          <p className="font-medium text-sm">{exercise.name}</p>
-                          <p className="text-xs text-muted-foreground">
+                        <div className="min-w-0">
+                          <p className="font-medium text-xs sm:text-sm truncate">{exercise.name}</p>
+                          <p className="text-[10px] sm:text-xs text-muted-foreground">
                             {exerciseStat.totalSets} sets
                           </p>
                         </div>
                       </div>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-xs sm:text-sm text-muted-foreground tabular-nums shrink-0">
                         {formatVolume(exerciseStat.totalVolume)} lbs
                       </p>
                     </div>
@@ -374,7 +374,7 @@ export function StatsOverview({ workouts }: StatsOverviewProps) {
                 })}
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground text-center py-4">
+              <p className="text-xs sm:text-sm text-muted-foreground text-center py-4">
                 Complete some workouts to see your most trained exercises.
               </p>
             )}
@@ -384,13 +384,13 @@ export function StatsOverview({ workouts }: StatsOverviewProps) {
 
       {/* Recent Activity */}
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Recent Activity</CardTitle>
-          <CardDescription>Your last completed workouts</CardDescription>
+        <CardHeader className="pb-2 sm:pb-3">
+          <CardTitle className="text-sm sm:text-base">Recent Activity</CardTitle>
+          <CardDescription className="text-xs sm:text-sm">Your last completed workouts</CardDescription>
         </CardHeader>
         <CardContent>
           {workouts.filter((w) => w.completed && w.exercises.length > 0).length > 0 ? (
-            <div className="space-y-3">
+            <div className="space-y-0">
               {workouts
                 .filter((w) => w.completed && w.exercises.length > 0)
                 .sort((a, b) => b.date.localeCompare(a.date))
@@ -412,11 +412,11 @@ export function StatsOverview({ workouts }: StatsOverviewProps) {
                   return (
                     <div
                       key={workout.id}
-                      className="flex items-center justify-between py-2 border-b last:border-0"
+                      className="flex items-center justify-between py-2.5 border-b last:border-0"
                     >
-                      <div>
-                        <p className="font-medium">{workout.name}</p>
-                        <p className="text-sm text-muted-foreground">
+                      <div className="min-w-0">
+                        <p className="font-medium text-sm truncate">{workout.name}</p>
+                        <p className="text-xs text-muted-foreground">
                           {new Date(workout.date + 'T00:00:00').toLocaleDateString('en-US', {
                             weekday: 'short',
                             month: 'short',
@@ -424,9 +424,9 @@ export function StatsOverview({ workouts }: StatsOverviewProps) {
                           })}
                         </p>
                       </div>
-                      <div className="text-right">
-                        <p className="text-sm font-medium">{totalSets} sets</p>
-                        <p className="text-xs text-muted-foreground">
+                      <div className="text-right shrink-0 ml-3">
+                        <p className="text-xs sm:text-sm font-medium tabular-nums">{totalSets} sets</p>
+                        <p className="text-[10px] sm:text-xs text-muted-foreground tabular-nums">
                           {formatVolume(totalVolume)} lbs
                         </p>
                       </div>
@@ -435,7 +435,7 @@ export function StatsOverview({ workouts }: StatsOverviewProps) {
                 })}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground text-center py-4">
+            <p className="text-xs sm:text-sm text-muted-foreground text-center py-4">
               No completed workouts yet. Finish a workout to see your activity.
             </p>
           )}

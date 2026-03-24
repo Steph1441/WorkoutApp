@@ -352,18 +352,18 @@ export function WorkoutTracker() {
     <div className="flex min-h-screen flex-col bg-background">
       {/* Header */}
       <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4">
+        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4 sm:px-6">
           <h1 className="text-lg font-semibold tracking-tight">Workout Tracker</h1>
-          <nav className="hidden sm:flex items-center gap-1">
+          <nav className="hidden sm:flex items-center gap-0.5">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => setView(item.id)}
                 className={cn(
-                  'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                  'flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
                   view === item.id
-                    ? 'bg-secondary text-foreground'
-                    : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground'
+                    ? 'bg-muted text-foreground'
+                    : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                 )}
               >
                 {item.icon}
@@ -375,8 +375,8 @@ export function WorkoutTracker() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 pb-20 sm:pb-8">
-        <div className="mx-auto max-w-4xl px-4 py-6">
+      <main className="flex-1 pb-24 sm:pb-10">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 py-6 sm:py-8">
           {view === 'today' && (
             <TodayWorkout
               workout={todayWorkout}
@@ -440,21 +440,21 @@ export function WorkoutTracker() {
       </main>
 
       {/* Mobile Bottom Navigation */}
-      <nav className="fixed bottom-0 inset-x-0 z-40 border-t bg-background sm:hidden">
-        <div className="flex items-center justify-around h-16">
+      <nav className="fixed bottom-0 inset-x-0 z-40 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:hidden">
+        <div className="flex items-center justify-around h-16 pb-[env(safe-area-inset-bottom)]">
           {navItems.map((item) => (
             <button
               key={item.id}
               onClick={() => setView(item.id)}
               className={cn(
-                'flex flex-col items-center justify-center gap-1 flex-1 h-full transition-colors',
+                'flex flex-col items-center justify-center gap-0.5 flex-1 h-full transition-colors',
                 view === item.id
                   ? 'text-foreground'
-                  : 'text-muted-foreground'
+                  : 'text-muted-foreground active:text-foreground'
               )}
             >
               {item.icon}
-              <span className="text-xs font-medium">{item.label}</span>
+              <span className="text-[11px] font-medium">{item.label}</span>
             </button>
           ))}
         </div>
