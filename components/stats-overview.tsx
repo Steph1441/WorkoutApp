@@ -1,7 +1,7 @@
 'use client'
 
 import { useMemo } from 'react'
-import type { Workout, Exercise } from '@/lib/types'
+import type { Workout } from '@/lib/types'
 import { muscleGroupColors, exercises as exercisesList } from '@/lib/data'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Trophy, Flame, Dumbbell, TrendingUp, Calendar, Target } from 'lucide-react'
@@ -9,7 +9,6 @@ import { cn } from '@/lib/utils'
 
 interface StatsOverviewProps {
   workouts: Workout[]
-  exercises: Exercise[]
 }
 
 interface ExerciseStats {
@@ -36,22 +35,27 @@ export function StatsOverview({ workouts }: StatsOverviewProps) {
     
     const uniqueDates = [...new Set(sortedDates)]
     
-    for (let i = 0; i < uniqueDates.length; i++) {
-      const date = new Date(uniqueDates[i] + 'T00:00:00')
-      const expectedDate = new Date(today)
-      expectedDate.setDate(today.getDate() - i)
+    if (uniqueDates.length > 0) {
+      // Check if most recent workout is today or yesterday
+      const mostRecentDate = new Date(uniqueDates[0] + 'T00:00:00')
+      const daysDiff = Math.floor((today.getTime() - mostRecentDate.getTime()) / (1000 * 60 * 60 * 24))
       
-      // Allow for today or yesterday to count as part of streak
-      if (i === 0) {
-        const diff = Math.floor((today.getTime() - date.getTime()) / (1000 * 60 * 60 * 24))
-        if (diff > 1) break
-        streak++
-      } else {
-        expectedDate.setDate(today.getDate() - streak)
-        if (date.toISOString().split('T')[0] !== expectedDate.toISOString().split('T')[0]) {
-          break
+      // If most recent workout is more than 1 day ago, streak is 0
+      if (daysDiff <= 1) {
+        streak = 1
+        
+        // Check for consecutive days going backwards
+        for (let i = 1; i < uniqueDates.length; i++) {
+          const currentDate = new Date(uniqueDates[i - 1] + 'T00:00:00')
+          const prevDate = new Date(uniqueDates[i] + 'T00:00:00')
+          const diff = Math.floor((currentDate.getTime() - prevDate.getTime()) / (1000 * 60 * 60 * 24))
+          
+          if (diff === 1) {
+            streak++
+          } else {
+            break
+          }
         }
-        streak++
       }
     }
 

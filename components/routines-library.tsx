@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import type { Routine, Exercise, Workout } from '@/lib/types'
+import type { Routine, Workout } from '@/lib/types'
 import { muscleGroupColors, exercises as exercisesList } from '@/lib/data'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -37,7 +37,6 @@ import { cn } from '@/lib/utils'
 
 interface RoutinesLibraryProps {
   routines: Routine[]
-  exercises: Exercise[]
   workouts: Workout[]
   onSaveAsRoutine: (workoutId: string, name: string, description: string) => void
   onDeleteRoutine: (routineId: string) => void

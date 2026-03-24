@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import type { Workout, Exercise, WorkoutSet, Routine } from '@/lib/types'
+import type { Workout, WorkoutSet, Routine, Exercise } from '@/lib/types'
 import { exercises as exercisesList, muscleGroupColors, fullDayNames } from '@/lib/data'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -37,7 +37,6 @@ import { cn } from '@/lib/utils'
 interface TodayWorkoutProps {
   workout: Workout | undefined
   selectedDate: string
-  exercises: Exercise[]
   routines: Routine[]
   onCreateWorkout: () => void
   onAddExercise: (exerciseId: string) => void
